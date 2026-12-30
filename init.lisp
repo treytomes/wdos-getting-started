@@ -96,5 +96,27 @@
 	)
 )
 
+(require 'audio-synth)
+
+(define (sound frequency duration)
+    (let ((voice
+        (audio-play-voice!
+            (audio-synthesize
+                (list (cons 'frequency frequency))
+                8000
+                duration
+                42
+            )
+            0.2
+        )))
+        (let wait ()
+            (when (eq? (audio-voice-state voice) 'playing)
+                (wait-frame)
+                (wait)
+            )
+        )
+    )
+)
+
 (display "Hello from my very own virtual computer!\n")
 
