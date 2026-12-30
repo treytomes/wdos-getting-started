@@ -32,7 +32,11 @@
 )
 
 ; Stage everything that's not committed yet.
-(define (git-add) (display (run-program "git" "add" "-A")))
+(define (git-add)
+	(display
+		(run-program "git" "add" "-A")
+	)
+)
 
 ; Commit the staged work with a message.
 (define (git-commit message)
@@ -63,7 +67,7 @@
 )
 
 ; Get the name of the current barnch.
-(define (git-current-branch-name)
+(define (git-current-branch?)
 	(string-trim
 		(run-program "git" "symbolic-ref" "--short" "HEAD")
 	)
@@ -71,7 +75,7 @@
 
 ; Stage everything, commit, and push the current branch.
 (define (git-publish message)
-	(let ((branch (git-current-branch)))
+	(let ((branch (git-current-branch?)))
 		(git-add)
 		(git-commit message)
 		(git-push branch)
@@ -81,7 +85,7 @@
 ; Stage everything, commit, create an annotated tag,
 ; and publish both the branch and tag to origin.
 (define (git-publish-tag tag-name description message)
-	(let ((branch (git-current-branch))
+	(let ((branch (git-current-branch?)))
 	    (git-add)
 	    (git-commit message)
 	    (git-tag tag-name description)
