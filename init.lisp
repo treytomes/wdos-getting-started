@@ -66,11 +66,20 @@
 	(git-push "HEAD")
 )
 
-; Publish a new tag to origin (I'm using this after I finish writing each article!)
+
+; Stage everything, commit, create an annotated tag,
+; and publish both the branch and tag to origin.
 (define (git-publish-tag tag-name description message)
-	(git-publish message)
-	(git-tag tag-name description)
-	(git-push (string-append "refs/tags/" tag-name))
+    (run-program "git" "symbolic-ref" "--short" "HEAD")
+    (git-add)
+    (git-commit message)
+    (git-tag tag-name description)
+    (display
+        (run-program "git" "push" "--atomic" "origin"
+            "HEAD"
+            (string-append "refs/tags/" tag-name)
+        )
+    )
 )
 
 (display "Hello from my very own virtual computer!\n")
