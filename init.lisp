@@ -35,7 +35,11 @@
 (define (git-add) (display (run-program "git" "add" "-A")))
 
 ; Commit the staged work with a message.
-(define (git-commit message) (display (run-program "git" "commit" "-m" message)))
+(define (git-commit message)
+	(display
+		(run-program "git" "commit" "-m" message)
+	)
+)
 
 ; Create a new annotated tag.
 (define (git-tag tag-name description)
@@ -44,42 +48,48 @@
 	)
 )
 
-; Push a local branch or tag to the given remote.
-; If no remote is provided, use "origin".
-(define (git-push local-name . remote-name)
+; Push one or more references to a given remote.
+(define (git-push-to remote . refs)
     (display
-        (run-program "git" "push"
-            (if (null? remote-name)
-                "origin"
-                (car remote-name)
-            )
-            local-name
+        (apply run-program
+            (append (list "git" "push" "--atomic" remote) refs)
         )
     )
+)
+
+; Push one or more references to origin.
+(define (git-push . refs)
+    (apply git-push-to (cons "origin" refs))
+)
+
+; Get the name of the current barnch.
+(define (git-current-branch-name)
+	(string-trim
+		(run-program "git" "symbolic-ref" "--short" "HEAD")
+	)
 )
 
 ; Stage everything, commit, and push the current branch.
 (define (git-publish message)
-    (run-program "git" "symbolic-ref" "--short" "HEAD")
-	(git-add)
-	(git-commit message)
-	(git-push "HEAD")
+	(let ((branch (git-current-branch)))
+		(git-add)
+		(git-commit message)
+		(git-push branch)
+	)
 )
-
 
 ; Stage everything, commit, create an annotated tag,
 ; and publish both the branch and tag to origin.
 (define (git-publish-tag tag-name description message)
-    (run-program "git" "symbolic-ref" "--short" "HEAD")
-    (git-add)
-    (git-commit message)
-    (git-tag tag-name description)
-    (display
-        (run-program "git" "push" "--atomic" "origin"
-            "HEAD"
+	(let ((branch (git-current-branch))
+	    (git-add)
+	    (git-commit message)
+	    (git-tag tag-name description)
+	    (git-push
+        	(string-append "refs/heads/" branch)
             (string-append "refs/tags/" tag-name)
-        )
-    )
+	    )
+	)
 )
 
 (display "Hello from my very own virtual computer!\n")
